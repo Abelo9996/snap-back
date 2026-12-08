@@ -104,7 +104,7 @@ snap-back writes to:
   - Linux: `$XDG_DATA_HOME/snap-back/` (default `~/.local/share/snap-back/`)
   - macOS: `~/Library/Application Support/snap-back/`
   - Windows: `%LOCALAPPDATA%\snap-back\`
-  - Override with `SNAP_BACK_HOME` (`SNAPBACK_HOME` is still read).
+  - Set `SNAP_BACK_HOME` to a directory outside the project (`SNAPBACK_HOME` is still read).
   - If a `snapback` directory from a version before the rename exists in that location, it keeps being used, so existing snapshots stay available.
 - **Files in your project, only when you run `undo` or `restore`**, and only after showing you the list and getting a yes (or `--yes`). Before every restore it records a safety snapshot of the current files, so a restore can itself be undone. A restore never deletes a file snap-back never recorded (the built-in big directories, `.snapbackignore` paths, or files over the size cap); those are left exactly as they are. If you press Ctrl-C during a snapshot or restore, snap-back finishes it first, so the project is never left half-restored.
 - **`.claude/settings.local.json`, only when you run `snap-back hooks install`** (or `.claude/settings.json` with `--shared`). Existing settings are merged, never replaced, and the previous file is copied to `<file>.snap-back-backup-<timestamp>` first.

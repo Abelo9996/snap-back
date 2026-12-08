@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Refuse to create or open snapshot storage inside the project so restore plans keep storage files out of project changes.
+
 ## [0.2.0] - 2026-10-24
 
 The focus of this release is what built-in editor checkpoints cannot undo:

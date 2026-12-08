@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, rmSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -133,6 +133,23 @@ describe("snapshot and restore", () => {
     await store.restore(s1.id);
     expect(read(root, "notes.md")).toBe("v1");
     expect(existsSync(path.join(root, ".git"))).toBe(false);
+  });
+
+  it("refuses storage at the project root or below it before creating a repository", async () => {
+    for (const location of [root, path.join(root, "new", "snapshots")]) {
+      process.env.SNAP_BACK_HOME = location;
+      await expect(Store.open(root)).rejects.toThrow(/SNAP_BACK_HOME.*outside/);
+      expect(files(root)).toEqual([]);
+    }
+    expect(existsSync(path.join(root, "new"))).toBe(false);
+  });
+
+  it("resolves a storage parent alias before checking a new directory", async () => {
+    const alias = path.join(tempDir(), "project-link");
+    symlinkSync(root, alias, "junction");
+    process.env.SNAP_BACK_HOME = path.join(alias, "new", "snapshots");
+    await expect(Store.open(root)).rejects.toThrow(/SNAP_BACK_HOME.*outside/);
+    expect(existsSync(path.join(root, "new"))).toBe(false);
   });
 
   it("refuses to snapshot the home directory", async () => {
