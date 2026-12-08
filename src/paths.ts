@@ -79,6 +79,17 @@ export function findProjectRoot(start: string): string {
 
 export class UnsafeRootError extends Error {}
 
+/** Resolve an existing parent even when the storage directory has not been created yet. */
+function futurePath(dir: string): string {
+  try {
+    return realpathSync.native(dir);
+  } catch (err) {
+    const parent = path.dirname(dir);
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT" || parent === dir) throw err;
+    return path.join(futurePath(parent), path.basename(dir));
+  }
+}
+
 /** Refuse roots that are almost certainly a mistake to snapshot. */
 export function assertSafeRoot(root: string): void {
   const c = canonical(root);
@@ -90,5 +101,12 @@ export function assertSafeRoot(root: string): void {
   }
   if (path.dirname(c) === c) {
     throw new UnsafeRootError(`Refusing to snapshot a filesystem root (${c}). cd into a project directory first.`);
+  }
+  const storage = futurePath(dataDir());
+  const relative = path.relative(c, storage);
+  if (relative === "" || (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep))) {
+    throw new UnsafeRootError(
+      `Snapshot storage (${storage}) is inside the project. Set SNAP_BACK_HOME to a directory outside ${c}.`,
+    );
   }
 }
