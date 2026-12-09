@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- Show a selective restore and its preview in both quickstarts.
+
 ### Fixed
 
 - Refuse to create or open snapshot storage inside the project so restore plans keep storage files out of project changes.
