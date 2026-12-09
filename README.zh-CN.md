@@ -32,6 +32,19 @@ snap-back undo
 
 Homebrew（macOS 和 Linux）：`brew install abelo9996/tap/snap-back` 会安装同一个 `snap-back` 命令。
 
+### 只恢复一个文件
+
+假设快照里的章节被删除了，你想找回章节，同时保留刚改过的笔记。运行 `snap-back list`，复制删除前的快照 ID，用它替换下面的 `SNAPSHOT`。
+
+```sh
+snap-back restore SNAPSHOT --dry-run -- drafts/chapter.txt
+# 1 file to restore, 0 files to delete:
+#   restore  drafts/chapter.txt
+snap-back restore SNAPSHOT -- drafts/chapter.txt
+```
+
+确认后，章节会恢复，旁边的 `drafts/notes.txt` 会保留你刚写的内容。
+
 ## 作为 Claude Code 插件安装
 
 在 Claude Code 里运行：

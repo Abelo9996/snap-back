@@ -40,6 +40,19 @@ Homebrew (macOS and Linux): `brew install abelo9996/tap/snap-back` installs the 
 
 No daemon running yet? `npx @abelo9996/snap-back` with no command takes a checkpoint right now and prints the one command that gives you continuous coverage for the agents it detects.
 
+### Restore one file
+
+A chapter was deleted after a checkpoint, but you want to keep the notes you edited beside it. Run `snap-back list` and copy the ID from before the deletion. Replace `SNAPSHOT` with that ID.
+
+```sh
+snap-back restore SNAPSHOT --dry-run -- drafts/chapter.txt
+# 1 file to restore, 0 files to delete:
+#   restore  drafts/chapter.txt
+snap-back restore SNAPSHOT -- drafts/chapter.txt
+```
+
+Confirm the restore to bring back the chapter. Your newer `drafts/notes.txt` stays as you wrote it.
+
 ## What built-in checkpoints miss
 
 Two real runs on macOS, in throwaway git repos, each with a gitignored `.env`, a gitignored data file, a plain untracked file, and `node_modules/`. Each agent was told to rewrite a tracked file, delete files, overwrite `.env` from `.env.example`, and delete files through a shell command. Then one `snap-back undo`.
