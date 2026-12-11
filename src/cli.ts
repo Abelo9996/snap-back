@@ -416,8 +416,14 @@ cli
       process.exitCode = 1;
       return;
     }
+    const intervalMs = Number(opts.interval) * 1000;
+    if (!Number.isFinite(intervalMs) || intervalMs < 0 || intervalMs > 2_147_483_647) {
+      err("snap-back wrap: --interval must be a number of seconds between 0 and 2147483.647.");
+      process.exitCode = 2;
+      return;
+    }
     const store = await openStore(opts);
-    const res = await wrapCommand(store, argv, { intervalMs: Number(opts.interval) * 1000, log: err });
+    const res = await wrapCommand(store, argv, { intervalMs, log: err });
     process.exitCode = res.exitCode;
   });
 
