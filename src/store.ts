@@ -163,6 +163,8 @@ export interface RestorePlan {
    * not their files, so it cannot restore or remove them.
    */
   nested: string[];
+  /** Previously skipped directories in scope that no longer exist. */
+  skippedGone: SkippedEntry[];
   paths?: string[];
 }
 
@@ -776,7 +778,15 @@ export class Store {
     const keepSet = await this.notRecordable(candidates);
     const remove = candidates.filter((p) => !keepSet.has(p));
     const keep = candidates.filter((p) => keepSet.has(p));
-    return { target, write, remove, keep, nested, paths, added };
+    const skippedGone = target.skipped.filter((entry) => {
+      if (entry.kind !== "dir") return false;
+      const rel = entry.path.replace(/\/+$/, "");
+      const inScope = !paths?.length || paths.some(
+        (selected) => selected === "." || selected === rel || rel.startsWith(selected + "/") || selected.startsWith(rel + "/"),
+      );
+      return inScope && !existsSync(path.join(this.root, rel));
+    });
+    return { target, write, remove, keep, nested, skippedGone, paths, added };
   }
 
   /** What restoring `ref` would change, compared with the files right now. */
@@ -840,11 +850,6 @@ export class Store {
         label: `${opts.undo ? "undo: " : ""}restored ${paths?.length ? paths.join(", ") + " from " : "to "}${target.id}`,
         undoOf: opts.undo ? target.hash : undefined,
       });
-      // Big directories the target recorded that no longer exist: a restore
-      // cannot bring them back (they were never stored), but it can say so.
-      const skippedGone = target.skipped.filter(
-        (e) => e.kind === "dir" && !existsSync(path.join(this.root, e.path.replace(/\/+$/, ""))),
-      );
       return {
         safety,
         after,
@@ -854,7 +859,7 @@ export class Store {
         nested: plan.nested.length,
         restoredPaths: plan.write,
         recoveredPaths: plan.added,
-        skippedGone,
+        skippedGone: plan.skippedGone,
       };
     });
   }

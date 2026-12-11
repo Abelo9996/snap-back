@@ -209,6 +209,20 @@ describe("cli (built dist/cli.js)", () => {
     expect(r.stdout).toContain("npm install");
   });
 
+  it("reports a missing skipped directory even when tracked files still match", () => {
+    write(root, "package.json", "{}\n");
+    write(root, "node_modules/example/index.js", "dependency");
+    run(["snap"]);
+    const id = JSON.parse(run(["list", "--json"]).stdout)[0].id;
+    rmSync(path.join(root, "node_modules"), { recursive: true, force: true });
+    const preview = run(["undo", "--dry-run"]);
+    expect(preview.stdout).toContain("No recorded files to restore.");
+    expect(preview.stdout).toContain("npm install");
+    const selective = run(["restore", id, "--dry-run", "--", "package.json"]);
+    expect(selective.stdout).not.toContain("node_modules");
+    expect(existsSync(path.join(root, "node_modules"))).toBe(false);
+  });
+
   it("writes a share card on undo when asked", () => {
     write(root, "a.txt", "1");
     run(["snap"]);
