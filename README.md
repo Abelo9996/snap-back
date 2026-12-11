@@ -2,15 +2,11 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Roll back whatever a coding agent did to your files with one command, including what built-in editor checkpoints cannot, without touching your own git history.
+File recovery CLI for coding agents. Preview and undo tracked or untracked changes from Claude Code, Codex and other local tools.
 
 An agent overwrites your `.env`, deletes an untracked data file, or runs `rm -rf` through a shell command. Claude Code `/rewind` and Cursor checkpoints undo tracked edits the agent made with their own tools, but not files they never tracked and not side effects of shell commands. snap-back does. It snapshots the whole project, tracked, untracked and gitignored alike, before and during an agent's work, so one command brings it all back.
 
 It works with any agent (Codex, Claude Code, OpenCode, Cursor, Aider, Gemini CLI, or a script you wrote) because it watches files, not the agent, which also covers the agents that have no undo of their own.
-
-### When you do not need snap-back
-
-If you only use Claude Code and only ever undo edits it made through its own file tools, `/rewind` already covers that and is always on. snap-back earns its place when the agent has no native undo (Codex, Aider, Gemini CLI, Cursor CLI), or when the thing to undo is outside tracked files: a deleted untracked or gitignored file, an `rm -rf` of a data directory, a `.env` overwritten, or any file a shell command the agent ran changed.
 
 [![CI](https://github.com/Abelo9996/snap-back/actions/workflows/ci.yml/badge.svg)](https://github.com/Abelo9996/snap-back/actions/workflows/ci.yml)
 
@@ -52,6 +48,10 @@ snap-back restore SNAPSHOT -- drafts/chapter.txt
 ```
 
 Confirm the restore to bring back the chapter. Your newer `drafts/notes.txt` stays as you wrote it.
+
+### When you do not need snap-back
+
+If you only use Claude Code and only ever undo edits it made through its own file tools, `/rewind` already covers that and is always on. snap-back earns its place when the agent has no native undo (Codex, Aider, Gemini CLI, Cursor CLI), or when the thing to undo is outside tracked files: a deleted untracked or gitignored file, an `rm -rf` of a data directory, a `.env` overwritten, or any file a shell command the agent ran changed.
 
 ## What built-in checkpoints miss
 
