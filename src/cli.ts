@@ -249,7 +249,11 @@ async function runRestore(
   printRestoreSummary(res);
   printSkippedGone(res.skippedGone, store.root);
   out(`Your files from before this ${undo ? "undo" : "restore"} are saved as ${bold(res.safety.id)}. To get them back: snap-back restore ${res.safety.id}`);
-  await maybeWriteCard(store, res, undo ? "snap-back undo" : "snap-back restore", opts.card);
+  try {
+    await maybeWriteCard(store, res, undo ? "snap-back undo" : "snap-back restore", opts.card);
+  } catch (error) {
+    err(`snap-back: could not write the optional card: ${(error as Error).message}`);
+  }
   return code;
 }
 

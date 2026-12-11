@@ -56,6 +56,17 @@ describe("cli (built dist/cli.js)", () => {
     expect(undo.stdout).toMatch(/snap-back restore [0-9a-f]{8}/);
   });
 
+  it("reports a card error separately after a successful undo", () => {
+    write(root, "a.txt", "before");
+    expect(run(["snap"]).code).toBe(0);
+    write(root, "a.txt", "after");
+    const result = run(["undo", "--yes", "--card", path.join("a.txt", "preview")]);
+    expect(result.code).toBe(0);
+    expect(result.stderr).toContain("could not write the optional card");
+    expect(result.stdout).toContain("snap-back restore");
+    expect(read(root, "a.txt")).toBe("before");
+  });
+
   it("refuses to restore without confirmation when not interactive", () => {
     write(root, "a.txt", "1");
     run(["snap"]);
