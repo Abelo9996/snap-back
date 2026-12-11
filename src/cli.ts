@@ -136,7 +136,7 @@ function rebuildHint(dir: string, root: string): string | null {
   return null;
 }
 
-function printRestoreSummary(res: RestoreResult, root: string, undo: boolean): void {
+function printRestoreSummary(res: RestoreResult): void {
   const highlights = [...new Set([...highlightPaths(res.restoredPaths), ...highlightPaths(res.recoveredPaths)])];
   const bits: string[] = [`${plural(res.written, "file")} restored`];
   if (res.recoveredPaths.length) bits.push(`${plural(res.recoveredPaths.length, "deleted file")} brought back`);
@@ -145,7 +145,10 @@ function printRestoreSummary(res: RestoreResult, root: string, undo: boolean): v
   let line = bits.join(", ") + ".";
   if (highlights.length) line += ` Includes ${highlights.slice(0, 3).join(", ")}${highlights.length > 3 ? ", ..." : ""}.`;
   out(line);
-  for (const e of res.skippedGone) {
+}
+
+function printSkippedGone(entries: RestoreResult["skippedGone"], root: string): void {
+  for (const e of entries) {
     const hint = rebuildHint(e.path, root);
     const size = formatBytes(e.bytes);
     out(
@@ -212,13 +215,15 @@ async function runRestore(
   if (store.root !== process.cwd()) out(dim(`Project: ${store.root}`));
   if (!plan.write.length && !plan.remove.length) {
     printLeftAlone(plan);
-    out("Files already match that snapshot. Nothing to do.");
+    printSkippedGone(plan.skippedGone, store.root);
+    out(plan.skippedGone.length ? "No recorded files to restore." : "Files already match that snapshot. Nothing to do.");
     return 0;
   }
   out(`${plural(plan.write.length, "file")} to restore, ${plural(plan.remove.length, "file")} to delete:`);
   printPlan(plan);
   printLeftAlone(plan);
   if (opts.dryRun) {
+    printSkippedGone(plan.skippedGone, store.root);
     out(dim("Dry run: nothing changed."));
     return 0;
   }
@@ -237,7 +242,8 @@ async function runRestore(
     err("snap-back: interrupted, but the restore had already started, so it was completed first.");
     code = 130;
   }
-  printRestoreSummary(res, store.root, undo);
+  printRestoreSummary(res);
+  printSkippedGone(res.skippedGone, store.root);
   out(`Your files from before this ${undo ? "undo" : "restore"} are saved as ${bold(res.safety.id)}. To get them back: snap-back restore ${res.safety.id}`);
   await maybeWriteCard(store, res, undo ? "snap-back undo" : "snap-back restore", opts.card);
   return code;
@@ -337,7 +343,10 @@ cli
         out(`Nothing older to undo: the last undo (${last.undo.id}, ${ago(last.undo.time)}) already went back to the oldest recorded change.`);
         if (last.safety) out(`To reverse that undo: snap-back restore ${last.safety.id}`);
       } else {
-        out("Nothing to undo: every checkpoint matches the current files.");
+        const [latest] = await store.list();
+        const skippedGone = latest ? (await store.planRestore(latest.hash)).skippedGone : [];
+        printSkippedGone(skippedGone, store.root);
+        out(skippedGone.length ? "No recorded files to restore." : "Nothing to undo: every checkpoint matches the current files.");
       }
       return;
     }
