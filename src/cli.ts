@@ -515,13 +515,20 @@ cli
   .option("--keep-days <days>", "Keep every snapshot newer than this many days", { default: 14 })
   .option("-y, --yes", "Do not ask for confirmation")
   .action(async (opts: GlobalOpts & { keep: number; keepDays: number }) => {
+    const keep = Number(opts.keep);
+    const keepDays = Number(opts.keepDays);
+    if (![keep, keepDays].every(value => Number.isSafeInteger(value) && value >= 0)) {
+      err("snap-back gc: --keep and --keep-days must be nonnegative whole numbers.");
+      process.exitCode = 2;
+      return;
+    }
     const store = await openStore(opts, false);
     if (!(await confirm("Prune old snapshots? Ids of the remaining snapshots will change.", opts))) {
       out("Cancelled.");
       return;
     }
     const before = store.diskUsage();
-    const r = await store.gc({ keep: Number(opts.keep), keepDays: Number(opts.keepDays) });
+    const r = await store.gc({ keep, keepDays });
     const after = store.diskUsage();
     out(`Kept ${r.after} of ${r.before} snapshots. Storage: ${(before / 1e6).toFixed(1)} MB -> ${(after / 1e6).toFixed(1)} MB`);
   });

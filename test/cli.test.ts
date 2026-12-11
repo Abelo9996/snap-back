@@ -283,3 +283,15 @@ describe("cli (built dist/cli.js)", () => {
     expect(existsSync(path.join(root, "snap-back-card.svg"))).toBe(true);
   });
 });
+
+
+it("rejects invalid pruning limits and preserves the snapshots", () => {
+  write(root, "notes.txt", "first");
+  expect(run(["snap"]).code).toBe(0);
+  for (const option of ["--keep=unlimited", "--keep-days=-1", "--keep-days=1.5"]) {
+    const result = run(["gc", option, "--yes"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("must be nonnegative whole numbers");
+  }
+  expect(JSON.parse(run(["list", "--json"]).stdout)).toHaveLength(1);
+});
