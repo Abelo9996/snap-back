@@ -8,12 +8,12 @@ import { cleanup, isolateHome, read, tempDir, write } from "./helpers.js";
 const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "dist", "cli.js");
 let root: string;
 
-function run(args: string[], env: Record<string, string> = {}) {
+function run(args: string[], env: Record<string, string> = {}, cwd = root) {
   const base: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
   // Windows spells it Path; drop every spelling before overriding.
   if (env.PATH) for (const k of Object.keys(base)) if (k.toUpperCase() === "PATH") delete base[k];
   const r = spawnSync(process.execPath, [CLI, ...args], {
-    cwd: root,
+    cwd,
     env: { ...base, ...env },
     encoding: "utf8",
   });
@@ -66,16 +66,23 @@ describe("cli (built dist/cli.js)", () => {
   });
 
   it("restore <id> -- <paths> restores only those paths", () => {
-    write(root, "a.txt", "a1");
-    write(root, "b.txt", "b1");
+    write(root, "a.txt", "root");
+    write(root, "nested/a.txt", "a1");
+    write(root, "nested/b.txt", "b1");
     run(["snap"]);
     const id = JSON.parse(run(["list", "--json"]).stdout)[0].id;
-    write(root, "a.txt", "a2");
-    write(root, "b.txt", "b2");
-    const r = run(["restore", id, "--yes", "--", "a.txt"]);
+    write(root, "a.txt", "new root");
+    write(root, "nested/a.txt", "a2");
+    write(root, "nested/b.txt", "b2");
+    const cwd = path.join(root, "nested");
+    const preview = run(["restore", id, "--dry-run", "--", "a.txt"], {}, cwd);
+    expect(preview.stdout).toContain("nested/a.txt");
+    expect(read(root, "nested/a.txt")).toBe("a2");
+    const r = run(["restore", id, "--yes", "--", "a.txt"], {}, cwd);
     expect(r.code).toBe(0);
-    expect(read(root, "a.txt")).toBe("a1");
-    expect(read(root, "b.txt")).toBe("b2");
+    expect(read(root, "a.txt")).toBe("new root");
+    expect(read(root, "nested/a.txt")).toBe("a1");
+    expect(read(root, "nested/b.txt")).toBe("b2");
   });
 
   it("wrap runs the command and exits with its exit code", () => {

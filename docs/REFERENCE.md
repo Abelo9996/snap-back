@@ -146,7 +146,7 @@ snap-back diff                          what `undo` would revert, grouped (delet
 snap-back diff <id> [<id2>] [--stat]    compare a snapshot with now, or two snapshots
 snap-back undo [--dry-run] [--yes] [--card [path]]   roll back the last agent burst
 snap-back restore <id> [--yes] [--card [path]] [-- <paths>...]
-                                       restore everything, or only some paths
+                                       restore everything or paths relative to your current directory
 snap-back watch [--debounce 1500]       snapshot on file changes
 snap-back wrap [--interval 30] -- <cmd> checkpoint, run cmd, checkpoint
 snap-back hooks install|uninstall|status --agent claude [--shared|--local]

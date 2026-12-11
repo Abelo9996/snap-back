@@ -345,7 +345,7 @@ cli
   });
 
 cli
-  .command("restore <id>", "Restore files to a snapshot. Add `-- <paths>` to restore only some paths.")
+  .command("restore <id>", "Restore files to a snapshot. Add `-- <paths>` to select paths relative to your current directory.")
   .option("-y, --yes", "Do not ask for confirmation")
   .option("--dry-run", "Show what would change without changing anything")
   .option("--card [path]", "Also write a share card (SVG, plus PNG when available) summarising the restore")
