@@ -149,10 +149,11 @@ function printRestoreSummary(res: RestoreResult): void {
 
 function printSkippedGone(entries: RestoreResult["skippedGone"], root: string): void {
   for (const e of entries) {
-    const hint = rebuildHint(e.path, root);
+    const hint = e.kind === "dir" ? rebuildHint(e.path, root) : "";
+    const label = e.kind === "dir" ? e.path.replace(/\/+$/, "") + "/" : e.path;
     const size = formatBytes(e.bytes);
     out(
-      yellow(`  ${e.path.replace(/\/+$/, "")}/ (${size}) was not stored, so it was not restored.`) +
+      yellow(`  ${label} (${size}) was not stored, so it was not restored.`) +
         (hint ? ` Rebuild it with: ${hint}` : ""),
     );
   }
