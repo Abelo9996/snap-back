@@ -66,22 +66,22 @@ describe("cli (built dist/cli.js)", () => {
   });
 
   it("restore <id> -- <paths> restores only those paths", () => {
-    write(root, "a.txt", "root");
-    write(root, "nested/a.txt", "a1");
+    write(root, "a file.txt", "root");
+    write(root, "nested/a file.txt", "a1");
     write(root, "nested/b.txt", "b1");
     run(["snap"]);
     const id = JSON.parse(run(["list", "--json"]).stdout)[0].id;
-    write(root, "a.txt", "new root");
-    write(root, "nested/a.txt", "a2");
+    write(root, "a file.txt", "new root");
+    write(root, "nested/a file.txt", "a2");
     write(root, "nested/b.txt", "b2");
     const cwd = path.join(root, "nested");
-    const preview = run(["restore", id, "--dry-run", "--", "a.txt"], {}, cwd);
-    expect(preview.stdout).toContain("nested/a.txt");
-    expect(read(root, "nested/a.txt")).toBe("a2");
-    const r = run(["restore", id, "--yes", "--", "a.txt"], {}, cwd);
+    const preview = run(["restore", id, "--dry-run", "--", "a file.txt"], {}, cwd);
+    expect(preview.stdout).toContain("nested/a file.txt");
+    expect(read(root, "nested/a file.txt")).toBe("a2");
+    const r = run(["restore", id, "--yes", "--", "a file.txt"], {}, cwd);
     expect(r.code).toBe(0);
-    expect(read(root, "a.txt")).toBe("new root");
-    expect(read(root, "nested/a.txt")).toBe("a1");
+    expect(read(root, "a file.txt")).toBe("new root");
+    expect(read(root, "nested/a file.txt")).toBe("a1");
     expect(read(root, "nested/b.txt")).toBe("b2");
   });
 

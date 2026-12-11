@@ -47,7 +47,7 @@ snap-back restore SNAPSHOT --dry-run -- drafts/chapter.txt
 snap-back restore SNAPSHOT -- drafts/chapter.txt
 ```
 
-Confirm the restore to bring back the chapter. Your newer `drafts/notes.txt` stays as you wrote it.
+Confirm the restore to bring back the chapter. Your newer `drafts/notes.txt` stays as you wrote it. If you run the command from inside `drafts/`, pass a name relative to that folder. Quote names that contain spaces, for example `snap-back restore SNAPSHOT --dry-run -- "chapter one.txt"`.
 
 ### When you do not need snap-back
 
