@@ -56,6 +56,21 @@ describe("cli (built dist/cli.js)", () => {
     expect(undo.stdout).toMatch(/snap-back restore [0-9a-f]{8}/);
   });
 
+  it("rejects an invalid snapshot limit and keeps --all explicit", () => {
+    write(root, "notes.txt", "first");
+    expect(run(["snap"]).code).toBe(0);
+    write(root, "notes.txt", "second");
+    expect(run(["snap"]).code).toBe(0);
+    for (const limit of ["0", "1.5", "invalid"]) {
+      const result = run(["list", "--limit", limit, "--json"]);
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toContain("--limit must be a positive whole number");
+    }
+    expect(JSON.parse(run(["list", "--limit", "1", "--json"]).stdout)).toHaveLength(1);
+    expect(JSON.parse(run(["list", "--all", "--json"]).stdout)).toHaveLength(2);
+  });
+
   it("reports a card error separately after a successful undo", () => {
     write(root, "a.txt", "before");
     expect(run(["snap"]).code).toBe(0);

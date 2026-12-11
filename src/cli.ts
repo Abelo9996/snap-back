@@ -276,11 +276,17 @@ cli
   .option("--all", "Show every snapshot")
   .option("--json", "Machine-readable output")
   .action(async (opts: GlobalOpts & { limit: number; all?: boolean; json?: boolean }) => {
+    const limit = opts.all ? undefined : Number(opts.limit);
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1)) {
+      err("snap-back list: --limit must be a positive whole number. Use --all for every snapshot.");
+      process.exitCode = 2;
+      return;
+    }
     const store = await openStore(opts, false).catch((e) => {
       if (e instanceof StoreError) return null;
       throw e;
     });
-    const list = store ? await store.list(opts.all ? undefined : Number(opts.limit)) : [];
+    const list = store ? await store.list(limit) : [];
     if (opts.json) {
       out(JSON.stringify(list.map((s) => ({ ...s, time: s.time.toISOString() })), null, 2));
       return;
