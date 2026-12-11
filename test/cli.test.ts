@@ -71,6 +71,15 @@ describe("cli (built dist/cli.js)", () => {
     expect(JSON.parse(run(["list", "--all", "--json"]).stdout)).toHaveLength(2);
   });
 
+  it("rejects an invalid wrap interval before starting the command", () => {
+    for (const interval of ["-2", "invalid", "2147484"]) {
+      const result = run(["wrap", `--interval=${interval}`, "--", process.execPath, "-e", "process.exit(45)"]);
+      expect(result.code).toBe(2);
+      expect(result.stderr).toContain("--interval must be a number");
+    }
+    expect(JSON.parse(run(["list", "--json"]).stdout)).toHaveLength(0);
+  });
+
   it("reports a card error separately after a successful undo", () => {
     write(root, "a.txt", "before");
     expect(run(["snap"]).code).toBe(0);
