@@ -157,6 +157,9 @@ function printSkippedGone(entries: RestoreResult["skippedGone"], root: string): 
         (hint ? ` Rebuild it with: ${hint}` : ""),
     );
   }
+  if (entries.some((entry) => entry.kind === "file")) {
+    out("For future checkpoints, raise SNAP_BACK_MAX_FILE_MB before capturing files of this size.");
+  }
 }
 
 async function maybeWriteCard(

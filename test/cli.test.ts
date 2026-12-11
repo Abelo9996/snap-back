@@ -233,6 +233,7 @@ describe("cli (built dist/cli.js)", () => {
     rmSync(path.join(root, "data", "big.bin"));
     const preview = run(["restore", id, "--dry-run", "--", "data"], limit);
     expect(preview.stdout).toMatch(/data\/big\.bin \([^)]*\) was not stored/);
+    expect(preview.stdout).toContain("For future checkpoints, raise SNAP_BACK_MAX_FILE_MB");
     expect(run(["restore", id, "--dry-run", "--", "small.txt"], limit).stdout)
       .not.toContain("big.bin");
   });
