@@ -223,6 +223,20 @@ describe("cli (built dist/cli.js)", () => {
     expect(existsSync(path.join(root, "node_modules"))).toBe(false);
   });
 
+  it("names a deleted file over the recording limit in the restore preview", () => {
+    const limit = { SNAP_BACK_MAX_FILE_MB: "0.001" };
+    write(root, ".gitignore", "data/\n");
+    write(root, "small.txt", "tracked");
+    write(root, "data/big.bin", "a".repeat(2048));
+    expect(run(["snap"], limit).code).toBe(0);
+    const id = JSON.parse(run(["list", "--json"], limit).stdout)[0].id;
+    rmSync(path.join(root, "data", "big.bin"));
+    const preview = run(["restore", id, "--dry-run", "--", "data"], limit);
+    expect(preview.stdout).toMatch(/data\/big\.bin \([^)]*\) was not stored/);
+    expect(run(["restore", id, "--dry-run", "--", "small.txt"], limit).stdout)
+      .not.toContain("big.bin");
+  });
+
   it("writes a share card on undo when asked", () => {
     write(root, "a.txt", "1");
     run(["snap"]);

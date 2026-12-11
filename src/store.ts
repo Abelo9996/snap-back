@@ -163,7 +163,7 @@ export interface RestorePlan {
    * not their files, so it cannot restore or remove them.
    */
   nested: string[];
-  /** Previously skipped directories in scope that no longer exist. */
+  /** Previously skipped entries in scope that no longer exist. */
   skippedGone: SkippedEntry[];
   paths?: string[];
 }
@@ -779,10 +779,10 @@ export class Store {
     const remove = candidates.filter((p) => !keepSet.has(p));
     const keep = candidates.filter((p) => keepSet.has(p));
     const skippedGone = target.skipped.filter((entry) => {
-      if (entry.kind !== "dir") return false;
       const rel = entry.path.replace(/\/+$/, "");
       const inScope = !paths?.length || paths.some(
-        (selected) => selected === "." || selected === rel || rel.startsWith(selected + "/") || selected.startsWith(rel + "/"),
+        (selected) => selected === "." || selected === rel || rel.startsWith(selected + "/") ||
+          (entry.kind === "dir" && selected.startsWith(rel + "/")),
       );
       return inScope && !existsSync(path.join(this.root, rel));
     });
